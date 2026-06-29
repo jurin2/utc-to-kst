@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>UTC → 한국시간 변환기</title>
+  <style>
+    body {
+      font-family: Pretendard, Arial, sans-serif;
+      padding: 40px;
+      background: #f6f8fb;
+      color: #222;
+    }
+
+    .box {
+      max-width: 480px;
+      background: #fff;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #0078d4;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f0f6ff;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #005bac;
+      line-height: 1.5;
+    }
+
+    .guide {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #777;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>UTC → 한국시간 변환기</h2>
+
+    <label for="dateInput">날짜</label>
+    <input type="date" id="dateInput" />
+
+    <br><br>
+
+    <label for="timeInput">UTC 시간 입력</label>
+    <input 
+      type="text" 
+      id="timeInput"
+      placeholder="예: 09:30 또는 23:15"
+    />
+
+    <button type="button" onclick="convertToKST()">
+      한국시간으로 변환
+    </button>
+
+    <div class="result" id="result">
+      변환 결과가 여기에 표시됩니다.
+    </div>
+
+    <div class="guide">
+      날짜는 오늘 날짜로 자동 입력되며 직접 수정할 수 있습니다.<br>
+      시간은 24시간제로 입력하세요. 예: 09:30, 23:15
+    </div>
+  </div>
+
+  <script>
+    const dateInput = document.getElementById("dateInput");
+
+    function getTodayDateText() {
+      const today = new Date();
+
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    dateInput.value = getTodayDateText();
+
+    function convertToKST() {
+      const dateValue = dateInput.value;
+      const timeValue = document.getElementById("timeInput").value.trim();
+      const result = document.getElementById("result");
+
+      const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+      if (!dateValue) {
+        result.textContent = "날짜를 선택해 주세요.";
+        return;
+      }
+
+      if (!timeValue) {
+        result.textContent = "UTC 시간을 입력해 주세요.";
+        return;
+      }
+
+      if (!timePattern.test(timeValue)) {
+        result.textContent = "시간은 24시간제로 입력해 주세요. 예: 09:30 또는 23:15";
+        return;
+      }
+
+      const utcDate = new Date(`${dateValue}T${timeValue}:00Z`);
+
+      const kstText = utcDate.toLocaleString("ko-KR", {
+        timeZone: "Asia/Seoul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+
+      result.innerHTML = `
+        한국시간<br>
+        ${kstText}
+      `;
+    }
+  </script>
+
+</body>
+</html>
